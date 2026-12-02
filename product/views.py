@@ -17,6 +17,7 @@ from .serializers import (
     ProductValidateSerializer,
     ReviewValidateSerializer
 )
+from common.permissions import IsAnonymous, IsOwner, CanEdit, IsModerator
 
 PAGE_SIZE = 5
 
@@ -68,6 +69,7 @@ class ProductListCreateAPIView(ListCreateAPIView):
     queryset = Product.objects.select_related('category').all()
     serializer_class = ProductSerializer
     pagination_class = CustomPagination
+    permission_classes = [IsOwner | IsModerator]
 
 
     def post(self, request, *args, **kwargs):
@@ -85,7 +87,9 @@ class ProductListCreateAPIView(ListCreateAPIView):
             title=title,
             description=description,
             price=price,
-            category=category
+            category=category,
+            owner=request.user
+        
         )
 
         return Response(data=ProductSerializer(product).data,
@@ -96,6 +100,7 @@ class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.select_related('category').all()
     serializer_class = ProductSerializer
     lookup_field = 'id'
+    permission_classes = [(IsOwner & CanEdit)| IsModerator| IsAnonymous]
 
     def put(self, request, *args, **kwargs):
         product = self.get_object()
