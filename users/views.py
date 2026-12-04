@@ -9,12 +9,17 @@ from rest_framework.generics import CreateAPIView
 from .serializers import (
     RegisterValidateSerializer,
     AuthValidateSerializer,
-    ConfirmationSerializer
+    ConfirmationSerializer,
+    CustomTokenObtainSerializer
 )
 from .models import ConfirmationCode, CustomUser
 import random
 import string
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainSerializer
 
 class AuthorizationAPIView(CreateAPIView):
     serializer_class = AuthValidateSerializer
@@ -99,3 +104,4 @@ class ConfirmUserAPIView(CreateAPIView):
                 'key': token.key
             }
         )
+    

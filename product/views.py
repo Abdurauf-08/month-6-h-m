@@ -18,7 +18,7 @@ from .serializers import (
     ReviewValidateSerializer
 )
 from common.permissions import IsAnonymous, IsOwner, CanEdit, IsModerator
-
+from common.validators import validate_age
 PAGE_SIZE = 5
 
 
@@ -73,6 +73,9 @@ class ProductListCreateAPIView(ListCreateAPIView):
 
 
     def post(self, request, *args, **kwargs):
+        email = request.auth.get("email")
+        print(email)
+        validate_age(request)
         serializer = ProductValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
