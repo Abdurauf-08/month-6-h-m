@@ -4,11 +4,23 @@ from users.managers import CustomUserManager
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
+    first_name = models.CharField(max_length=155, blank=True)
+    last_name = models.CharField(max_length=155, blank=True)
     phone_number = models.CharField(max_length=20)
     birthdate = models.DateField(blank=True, null=True)
-    birthdate = models.DateField(blank=True, null=True)
+    REGISTRATION_CHOICES = (
+        ('local', 'Local'),
+        ('google', 'Google'),
+        ('facebook', 'Facebook'),
+
+    )
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
+    registration_source = models.CharField(
+        max_length=20,
+        choices=REGISTRATION_CHOICES,
+        default='local'
+    )
 
     objects = CustomUserManager()
 

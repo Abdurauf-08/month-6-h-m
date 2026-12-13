@@ -1,4 +1,5 @@
 from collections import OrderedDict
+from django.core.cache import cache
 from django.db import transaction
 from rest_framework.response import Response
 from rest_framework import status
@@ -97,6 +98,20 @@ class ProductListCreateAPIView(ListCreateAPIView):
 
         return Response(data=ProductSerializer(product).data,
                         status=status.HTTP_201_CREATED)
+    
+    
+    def get(self, request, *args, **kwargs):
+        cached_data = cache.get("product_list")
+        if cached_data:
+            print("Redis_cache hit")
+            return Response(data=cached_data)
+
+        response = super().get(self, request, *args, **kwargs)
+        print ("Postgres database hit")
+
+        cache.set("product_list", response.data, timeout=300)
+        return response
+    
 
 
 class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
